@@ -180,6 +180,68 @@ SHA256：
 - `auto_backup`
 - `backup_dir`
 
+## Shell 来源核对
+
+以下结论基于公开 shell 文件的结构、调用关系和关键逻辑对照，属于结果性来源判断，不表示逐文件逐行完全一致。
+
+### 1. `customize.sh`
+
+结果：
+
+- [customize.sh](https://github.com/FHYUYO/MagicMount-Metaverse/blob/main/customize.sh) 的安装主流程与 `meta-mm` 的 `customize.sh` 明显同源。
+- 当前版本在该骨架上增加了 `mm_overlay` 安装、额外脚本复制、扩展配置安装和 UI 展示内容。
+
+可见对应关系包括：
+
+- 解压 ZIP。
+- 校验 `checksums`。
+- 读取 `ro.product.cpu.abi`。
+- 按架构选择 `mm_*`。
+- 将所选二进制安装为 `mmd`。
+- 初始化 `/data/adb/magic_mount`。
+- 处理 `/data/adb/metamodule` 链接。
+
+### 2. `metamount.sh`
+
+结果：
+
+- [metamount.sh](https://github.com/FHYUYO/MagicMount-Metaverse/blob/main/metamount.sh) 不是单一上游脚本的直接副本，而是将 `meta-mm` 与 `meta-overlayfs` 两条挂载路径组合后的壳层。
+
+可见对应关系包括：
+
+- `Magic` 路径保留了 `meta-mm` 的 `mmd` 调用模型。
+- `OverlayFS` 路径保留了 `meta-overlayfs` 的 `modules.img`、`mnt`、`chcon`、`mount -t ext4 -o loop,rw,noatime`、`MODULE_CONTENT_DIR` 这一套处理模型。
+- 在此基础上增加了：
+  - `mount_mode`
+  - `module_mount_modes`
+  - `optimization_level`
+  - `mount_delay`
+  - 日志过滤与状态更新
+
+### 3. `uninstall.sh` 与 `metauninstall.sh`
+
+结果：
+
+- [uninstall.sh](https://github.com/FHYUYO/MagicMount-Metaverse/blob/main/uninstall.sh) 与 [metauninstall.sh](https://github.com/FHYUYO/MagicMount-Metaverse/blob/main/metauninstall.sh) 同样表现为混合来源。
+
+可见对应关系包括：
+
+- `meta-mm` 的 metamodule 清理思路。
+- `meta-overlayfs` 的挂载点与镜像清理思路。
+
+### 4. 目前更像项目自增壳层的部分
+
+在当前对照范围内，以下脚本未定位到直接同文件上游版本：
+
+- `metainstall.sh`
+- `service.sh`
+- `post-mount.sh`
+- `status_updater.sh`
+
+结果：
+
+- 这些文件更像是在既有上游二进制与挂载脚本外新增的一层项目壳逻辑。
+
 ## 复现
 
 本仓库附带两个脚本：
