@@ -152,6 +152,34 @@ SHA256：
 
 上述结果可能涉及第三方组件再分发时的许可证合规问题。具体法律评价仍应由律师、平台法务或相关权利方作最终判断。
 
+## 功能核对
+
+### 已实现
+
+- 配置读写。
+- 模块扫描与 `skip_mount` 切换。
+- 日志读取。
+- `mount_mode` 与 `module_mount_modes` 的保存和读取。
+- 基础系统指标展示，包含 CPU、内存、磁盘。
+
+### 弱实现
+
+- 挂载状态展示主要依赖配置值和简单条件，不是完整的运行态探针。
+- “模块管理”当前主要体现为 `skip_mount` 切换，而非完整的启用/禁用生命周期管理。
+- `APatch` 兼容主要体现在读取 `AOK_PATH` 后做显示分支，闭环不完整。
+
+### 仅配置或 UI 占位
+
+- `randomize_id`
+- `alternate_path`
+- `spoof_name`
+- `hide_from_list`
+- `bypass_detection`
+- `enable_modules_img`
+- `modules_img_size`
+- `auto_backup`
+- `backup_dir`
+
 ## 复现
 
 本仓库附带两个脚本：

@@ -229,3 +229,47 @@ SHA256：
 ./scripts/fetch_artifacts.sh
 ./scripts/verify_hashes.sh
 ```
+
+## 六、功能核对
+
+本节仅对公开 README 中的功能宣称与当前仓库代码可见实现之间的对应关系作结果性整理。
+
+### 1. 已实现
+
+以下功能在当前代码中可见明确实现路径：
+
+- 配置读写。
+- 模块扫描与 `skip_mount` 切换。
+- 日志读取。
+- `mount_mode` 与 `module_mount_modes` 的保存和读取。
+- CPU、内存、磁盘指标展示。
+
+### 2. 弱实现或部分实现
+
+以下功能存在代码路径，但实现强度与 README 表述之间存在差距：
+
+- 挂载状态展示主要依赖配置值与简单条件判断，不构成完整运行态探针。
+- “模块管理”当前主要体现为 `skip_mount` 切换，未见完整的启用/禁用生命周期管理闭环。
+- `APatch` 兼容主要体现在 UI 层读取 `AOK_PATH` 后的显示分支，未见完整闭环。
+
+### 3. 仅配置项或 UI 占位
+
+以下字段在当前仓库中主要体现为配置模板或 UI 读写，未见明确后端消费路径：
+
+- `randomize_id`
+- `alternate_path`
+- `spoof_name`
+- `hide_from_list`
+- `bypass_detection`
+- `enable_modules_img`
+- `modules_img_size`
+- `auto_backup`
+- `backup_dir`
+
+### 4. 结果说明
+
+基于当前公开代码，可将 README 中的功能表述理解为：
+
+- 一部分已有实际实现。
+- 一部分仅完成了 UI 与配置层。
+- 一部分存在描述强度高于当前代码落地程度的情况。
