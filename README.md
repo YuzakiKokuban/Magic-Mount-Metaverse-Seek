@@ -10,7 +10,6 @@
 - [KernelSU-Modules-Repo/meta-overlayfs](https://github.com/KernelSU-Modules-Repo/meta-overlayfs)
 - [Tools-cx-app/meta-magic_mount-rs](https://github.com/Tools-cx-app/meta-magic_mount-rs)
 
-完整报告见：[MagicMount-Metaverse-取证报告.md](./MagicMount-Metaverse-取证报告.md)
 
 ## 结论摘要
 
