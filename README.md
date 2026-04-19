@@ -1,6 +1,6 @@
-# MagicMount-Metaverse 取证报告
+# MagicMount-Metaverse 结果报告
 
-本仓库用于固化 `FHYUYO/MagicMount-Metaverse` 的来源比对与许可证合规风险取证。
+本仓库用于保存 `FHYUYO/MagicMount-Metaverse` 的公开结果性比对结论。
 
 目标仓库：
 - [FHYUYO/MagicMount-Metaverse](https://github.com/FHYUYO/MagicMount-Metaverse)
@@ -10,69 +10,54 @@
 - [KernelSU-Modules-Repo/meta-overlayfs](https://github.com/KernelSU-Modules-Repo/meta-overlayfs)
 - [Tools-cx-app/meta-magic_mount-rs](https://github.com/Tools-cx-app/meta-magic_mount-rs)
 
-详细版报告见：[MagicMount-Metaverse-取证报告.md](./MagicMount-Metaverse-取证报告.md)
+完整报告见：[MagicMount-Metaverse-取证报告.md](./MagicMount-Metaverse-取证报告.md)
 
-## 一、结论摘要
+## 结论摘要
 
-目前已可坐实两条来源链：
+- `MagicMount-Metaverse` 中的 `mmd` 对应的三组二进制文件与 `meta-mm v1.0.1-sprout` 官方 release 中的 `mm_*` 文件 SHA256 完全一致。
+- `MagicMount-Metaverse` 中的 `mm_overlay` 对应的两组二进制文件与 `meta-overlayfs v1.3.1` 官方 release 中的二进制文件 SHA256 完全一致。
+- `mmd` 呈现 C/clang 编译指纹，不呈现当前 `meta-magic_mount-rs` 官方 release 的 Rust 二进制特征。
+- `MagicMount-Metaverse` 公开仓库中未见用于生成上述二进制的对应 C/Rust 源码或构建文件。
+- 在已检查的说明文档、安装脚本和 WebUI 文件中，未检出对 `meta-mm`、`meta-overlayfs`、`KernelSU Developers`、`7a72`、`ovo` 或 `codeberg` 的明确来源标注。
 
-1. `MagicMount-Metaverse` 中的 `mmd` 实际来自 `meta-mm` 的 release 二进制，而不是当前 `mmrs` 的 Rust 产物。
-2. `MagicMount-Metaverse` 中的 `mm_overlay` 与 `meta-overlayfs v1.3.1` 官方 release 二进制逐字节一致。
+## 关键结果
 
-同时，`MagicMount-Metaverse` 仓库本身：
+### 1. `mmd` 与 `meta-mm` 官方 release 二进制一致
 
-- 公开分发了多架构预编译二进制。
-- 仓库中未见对应的 C/Rust 源码或构建脚本。
-- 顶层仅有 1 个提交。
-- 文档、脚本、WebUI 中未检索到对 `meta-mm` / `meta-overlayfs` / 原作者的明确来源说明。
-
-这至少构成了较强的“二进制拼装再发行”迹象。是否构成最终法律意义上的许可证违反，仍应由律师或平台法务作最终判断；但从工程取证角度，当前证据链已经足以支持“要求其补齐对应源码、保留原始版权/许可信息、说明修改内容和来源”的主张。
-
-## 二、核心发现
-
-### 1. `mmd` 与 `meta-mm` 官方 release 二进制完全一致
-
-`meta-mm` 最新 release：
+参考 release：
 
 - 仓库：[KernelSU-Modules-Repo/meta-mm](https://github.com/KernelSU-Modules-Repo/meta-mm)
 - tag：`v1.0.1-sprout`
-- 发布时间：2026-01-11
 - 资产：`meta-magic_mount-v1.0.1-sprout-release.zip`
 
-`MagicMount-Metaverse` 的 `mmd` 对应原始文件：
+SHA256：
 
-- `bin/mm_amd64`
-- `bin/mm_arm64`
-- `bin/mm_armv7`
-
-双边 SHA256：
-
-| 架构 | Metaverse | meta-mm release |
+| 架构 | `MagicMount-Metaverse` | `meta-mm` |
 | --- | --- | --- |
 | x86_64 | `e870b7a12d31e7e7cfb900f7310a936d7c4dd8b2789dc108e375bd3f14cd95a4` | `e870b7a12d31e7e7cfb900f7310a936d7c4dd8b2789dc108e375bd3f14cd95a4` |
 | arm64 | `8e3ae419ce6dc3b98d5eec7d7ac5f92820d27ed42696d239493851b85977f0d4` | `8e3ae419ce6dc3b98d5eec7d7ac5f92820d27ed42696d239493851b85977f0d4` |
 | armv7 | `f011a6f8dff677cc042795424b0950ddd84ebd67166aba9aa5d8d021701af119` | `f011a6f8dff677cc042795424b0950ddd84ebd67166aba9aa5d8d021701af119` |
 
-工程判断：
+结果：
 
-- 这不是“行为相似”或“独立重编译”，而是相同二进制的直接再分发。
+- 上述三组 `mmd` 对应二进制与 `meta-mm` 官方 release 二进制字节级一致。
 
-### 2. `mmd` 不是当前 `mmrs` 的 Rust 产物
+### 2. `mmd` 不呈现当前 `mmrs` 官方 release 的 Rust 特征
 
-对 `mmd` 的二进制指纹分析结果：
+`mmd` 的已识别特征：
 
-- 文件类型为静态链接、strip 后 ELF。
-- `.comment` 节直接显示：
+- 静态链接、strip 后 ELF 可执行文件。
+- `.comment` 节包含：
   - `Alpine clang version 20.1.8`
   - `Linker: LLD 20.1.8`
-- 二进制字符串直接暴露 C 风格源码文件名与函数名：
+- 可见字符串包含：
   - `magic_mount.c`
   - `module_tree.c`
   - `build_mount_tree`
   - `node_scan_dir`
   - `partition_scan_from_modules`
 
-反面对照：当前 [Tools-cx-app/meta-magic_mount-rs](https://github.com/Tools-cx-app/meta-magic_mount-rs) 的 release 二进制则具有典型 Rust 指纹：
+当前 `meta-magic_mount-rs` 官方 release 的已识别特征：
 
 - `rustc version 1.97.0-nightly`
 - `magic_mount_rs::...`
@@ -80,42 +65,42 @@
 - `panicked at`
 - `/home/runner/.cargo/registry/...`
 
-工程判断：
+结果：
 
-- `mmd` 大概率是 `meta-mm` / 更早 C 系谱的 Magic Mount 实现，而不是当前 `mmrs` 仓库的 Rust 可执行产物。
+- `mmd` 未呈现当前 `meta-magic_mount-rs` 官方 release 的 Rust 二进制特征。
+- `mmd` 的可见指纹与当前 `meta-magic_mount-rs` 官方 release 二进制不一致。
 
-### 3. `mm_overlay` 与 `meta-overlayfs v1.3.1` 官方 release 二进制完全一致
+### 3. `mm_overlay` 与 `meta-overlayfs` 官方 release 二进制一致
 
-`meta-overlayfs` 最新 release：
+参考 release：
 
 - 仓库：[KernelSU-Modules-Repo/meta-overlayfs](https://github.com/KernelSU-Modules-Repo/meta-overlayfs)
 - tag：`v1.3.1`
-- 发布时间：2025-12-02
 - 资产：`meta-overlayfs-13100-1.3.1.zip`
 
-双边 SHA256：
+SHA256：
 
-| 架构 | Metaverse | meta-overlayfs release |
+| 架构 | `MagicMount-Metaverse` | `meta-overlayfs` |
 | --- | --- | --- |
 | x86_64 | `4ff9a64aaff1095ee172bd16189b8ffb37cacf522523edebadd191547ef125b6` | `4ff9a64aaff1095ee172bd16189b8ffb37cacf522523edebadd191547ef125b6` |
 | arm64 | `04ef286eb33dd6650be08c368cc16d06e369aeae2c582f8df520d0a7dcc2fa95` | `04ef286eb33dd6650be08c368cc16d06e369aeae2c582f8df520d0a7dcc2fa95` |
 
-工程判断：
+结果：
 
-- `mm_overlay` 不是“参考实现后重写”，而是与官方 release 二进制一致的直接再分发。
+- 上述两组 `mm_overlay` 对应二进制与 `meta-overlayfs` 官方 release 二进制字节级一致。
 
-### 4. `MagicMount-Metaverse` 仓库未公开对应二进制源码
+### 4. 公开仓库中未见对应源码或构建文件
 
-对目标仓库做源文件检索：
+在目标仓库公开内容中，未检出以下文件：
 
-- 未发现 `.c`
-- 未发现 `.h`
-- 未发现 `.rs`
-- 未发现 `Cargo.toml`
-- 未发现 `Makefile`
-- 未发现 `CMakeLists.txt`
+- `.c`
+- `.h`
+- `.rs`
+- `Cargo.toml`
+- `Makefile`
+- `CMakeLists.txt`
 
-同时，仓库却直接公开分发了以下预编译二进制：
+同时，仓库公开分发了以下预编译二进制：
 
 - `bin/mm_amd64`
 - `bin/mm_arm64`
@@ -123,18 +108,13 @@
 - `bin/mm_overlay_amd64`
 - `bin/mm_overlay_arm64`
 
-仓库提交概况：
+结果：
 
-- 顶层提交数：`1`
-- 可见提交头：`a3d8758 Update update.json`
+- 目标仓库公开分发了核心二进制文件，但公开仓库内容中未见其对应源码或构建文件。
 
-工程判断：
+### 5. 已检查文件中未见明确上游来源标注
 
-- 对外分发了 GPL 系上游二进制，但仓库本身未见生成这些二进制所需的对应源码与构建链。
-
-### 5. 目标仓库未见明确上游来源标注
-
-在以下位置检索：
+已检查范围：
 
 - `README.md`
 - `CHANGELOG.md`
@@ -147,7 +127,7 @@
 - `mm_extended.conf`
 - `webroot/`
 
-未检出以下上游标识：
+未检出以下标识：
 
 - `meta-mm`
 - `meta-overlayfs`
@@ -156,50 +136,28 @@
 - `ovo`
 - `codeberg`
 
-工程判断：
+结果：
 
-- 至少从当前公开仓库内容看，没有充分保留上游来源说明与归属信息。
+- 在已检查范围内，未见明确的上游来源标注。
 
-## 三、与许可证相关的初步判断
+## 合规说明
 
-以下内容属于工程与许可证合规视角的初步判断，不构成律师意见。
+本仓库仅记录公开可验证的技术结果，不提供法律意见。
 
-### 1. 关于 `mm_overlay`
+从公开结果看：
 
-`meta-overlayfs` 仓库明确为 GPL-3.0 项目，且其 release 二进制已被确认与 Metaverse 中的 `mm_overlay` 一致。
+- `MagicMount-Metaverse` 公开分发了与上游 release 字节级一致的二进制文件。
+- 其公开仓库中未见对应源码或构建文件。
+- 其公开仓库中未见已检查范围内的明确上游来源标注。
 
-如果 `MagicMount-Metaverse` 对外分发该二进制，却没有同时提供其“对应源码”或明确提供可获取对应源码的方式，则存在较强的 GPL 合规风险。
+上述结果可能涉及第三方组件再分发时的许可证合规问题。具体法律评价仍应由律师、平台法务或相关权利方作最终判断。
 
-### 2. 关于 `mmd`
+## 复现
 
-`mmd` 已被确认与 `meta-mm` 的 release 二进制一致，而 `meta-mm` 的 GitHub 镜像仓库又明确把 `sourceUrl` 指向 `https://codeberg.org/ovo/meta-magic_mount`。
-
-如果 `MagicMount-Metaverse` 重新打包并分发 `mmd`，但未在自身仓库中提供对应源码、上游来源说明、修改说明或原始版权/许可信息，同样存在显著的 GPL 合规风险。
-
-### 3. 关于本仓库自称 `AGPL-3.0`
-
-目标仓库顶层放置了 `AGPL-3.0` 文本，但从当前证据看，它至少混合分发了来自：
-
-- `meta-mm`
-- `meta-overlayfs`
-
-的二进制。
-
-若作者将整个仓库统一包装为“自己的 AGPL-3.0 项目”，但没有清晰区分第三方 GPL 组件、原始作者、来源仓库、修改部分与对应源码，则存在较强的许可证表述不清、归属不清和对应源码不完整问题。
-
-## 四、复现脚本
-
-仓库附带了两个脚本：
+本仓库附带两个脚本：
 
 - `scripts/fetch_artifacts.sh`
-  - 克隆目标仓库。
-  - 下载 `meta-mm` 与 `meta-overlayfs` 官方 release。
-  - 下载 `meta-magic_mount-rs` 官方 release，便于做 Rust 指纹反对照。
-  - 在本地工作目录生成 `artifacts/` 目录。
 - `scripts/verify_hashes.sh`
-  - 计算核心二进制 SHA256。
-  - 输出 `mmd` 与 `mm_overlay` 的比对结果。
-  - 额外输出 `mmd` 的 clang/C 指纹与 `mmrs` 的 Rust 指纹。
 
 使用方法：
 
@@ -207,13 +165,3 @@
 ./scripts/fetch_artifacts.sh
 ./scripts/verify_hashes.sh
 ```
-
-## 五、建议的下一步
-
-可以直接主张以下几点：
-
-1. `mmd` 与 `meta-mm v1.0.1-sprout` release 二进制逐字节一致。
-2. `mm_overlay` 与 `meta-overlayfs v1.3.1` release 二进制逐字节一致。
-3. 目标仓库未公开这些二进制的对应源码与构建链。
-4. 目标仓库未充分保留或说明上游来源、作者与修改情况。
-5. 因此，请求其补充完整对应源码、保留原始许可与版权信息、明确第三方组件来源，并说明修改内容。
