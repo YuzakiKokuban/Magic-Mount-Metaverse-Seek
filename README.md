@@ -19,6 +19,28 @@
 - `MagicMount-Metaverse` 公开仓库中未见用于生成上述二进制的对应 C/Rust 源码或构建文件。
 - 在已检查的说明文档、安装脚本和 WebUI 文件中，未检出对 `meta-mm`、`meta-overlayfs`、`KernelSU Developers`、`7a72`、`ovo` 或 `codeberg` 的明确来源标注。
 
+## 3.0 版本变化审查（实测）
+
+本节基于 2026-04-21 对 `FHYUYO/MagicMount-Metaverse` 主分支（含 `v3.0` 提交）重新拉取后的实测结果。
+
+### 可见变化
+
+- 版本标识已更新为 `v3.0`（`module.prop` 中 `version=v3.0`、`versionCode=300`）。
+- 文档宣称新增“模块识别面板”“独立挂载模式”“KernelSU 兼容修复”“移除 ignore 模式”。
+- 实际脚本与 WebUI 中确实新增/保留了 `mount_mode`、`module_mount_modes`、`skip_mount`、状态刷新与模块列表展示等对应逻辑。
+
+### 二进制与实现来源变化
+
+- `mmd` 三架构哈希与 `meta-mm v1.0.1-sprout` 仍完全一致（未观察到 3.0 自主重编译迹象）。
+- `mm_overlay` 两架构哈希与 `meta-overlayfs v1.3.1` 仍完全一致。
+- `mmd` 仍呈现 C/clang 指纹；`meta-magic_mount-rs` release 仍呈现 Rust 指纹，二者特征不一致。
+
+### 对 3.0 的审查判断
+
+- `3.0` 的主要增量集中在脚本层与 WebUI 层（配置项、展示与流程编排），属于“壳层增强”。
+- 核心二进制来源关系与历史版本相比未发生本质变化。
+- 公开仓库仍未提供核心二进制对应源码及完整构建链；来源标注问题依旧存在。
+
 ## 关键结果
 
 ### 1. `mmd` 与 `meta-mm` 官方 release 二进制一致
