@@ -41,6 +41,45 @@
 - 核心二进制来源关系与历史版本相比未发生本质变化。
 - 公开仓库仍未提供核心二进制对应源码及完整构建链；来源标注问题依旧存在。
 
+## 3.0 增补后的持续更新审查（2026-04-22 实测）
+
+本节基于 2026-04-22 对 `FHYUYO/MagicMount-Metaverse` 主分支最新提交（`module.prop` 显示 `version=v3.4.1`、`versionCode=341`）重新拉取后的实测结果。
+
+### 可见变化
+
+- 版本标识已从 3.0 继续迭代到 `v3.4.1`。
+- 当前 `CHANGELOG.md` 仅保留“BETA 测试版本”提示，未给出逐项技术变更清单。
+- 仓库结构中可见用于状态更新与测试的脚本（如 `status_updater.sh`、`test_module_modes.sh`）以及既有 WebUI 资源与安装链路文件。
+
+### 二进制与来源关系复核
+
+- `bin/mm_amd64`、`bin/mm_arm64`、`bin/mm_armv7` 的 SHA256 与 `meta-mm v1.0.1-sprout` 对应文件再次实测完全一致。
+- `bin/mm_overlay_amd64`、`bin/mm_overlay_arm64` 的 SHA256 与 `meta-overlayfs v1.3.1` 对应文件再次实测完全一致。
+- `mm_amd64` 的 `.comment` 与字符串仍显示 C/clang 指纹（`Alpine clang version 20.1.8`、`magic_mount.c`、`module_tree.c` 等）。
+- 对照 `meta-magic_mount-rs` 当前 release 二进制仍可见 Rust 指纹（`rustc version 1.97.0-nightly`、`magic_mount_rs::`、`__rust_begin_short_backtrace`），与 `mmd` 指纹持续不一致。
+
+### 对“3.0 增补后持续版本”的审查判断
+
+- 自 3.0 至当前 `v3.4.1` 的公开可见变化主要仍集中在脚本/配置/UI 组织层。
+- 核心二进制来源关系与 3.0 审查结论相比未见本质变化。
+- 公开仓库中仍未提供核心二进制的对应源码与完整构建链；来源标注问题仍延续。
+
+### 3.4.1 脚本变化拆解（实现与声明一致性视角）
+
+以下为 `v3.0..v3.4.1` 的脚本实改项（`customize.sh`、`metamount.sh`、`status_updater.sh`、`uninstall.sh`、`mm.conf`、`mm_extended.conf`）：
+
+- **安装器新增了可落地交互**：`customize.sh` 增加了音量键选择挂载模式（`Volume Up=magic` / `Volume Down=overlayfs`）并将结果写入 `mm_extended.conf` 的 `mount_mode`。
+- **挂载器新增了可落地过滤逻辑**：`metamount.sh` 新增 `force_mount_modules` / `ignored_modules` 读取、`should_skip_module` 判定、分区可挂载检查和“仅挂载已明确选择模式模块”的流程。
+- **分区策略更激进**：默认分区列表扩展为 `system/vendor/odm/my_product/system_ext/product/*_dlkm`，并尝试在运行时补挂载未挂载分区。
+- **状态统计做了同步更新**：`status_updater.sh` 由仅检查 `system/` 改为检查多分区目录，模块计数口径与新挂载逻辑更接近。
+- **卸载脚本改为显式清理文件**：`uninstall.sh` 增加对模块内二进制与脚本文件的逐项删除步骤。
+
+对应结论（实现与声明一致性）：
+
+- **存在可验证落地项**：3.4.1 的确存在一批可执行、可观测的脚本侧改动，尤其是“音量键选模式 + 模块级挂载过滤 + 自定义忽略/强制挂载”。
+- **核心能力层增量证据有限**：若将“能力升级”定义为核心挂载引擎变化，则当前公开证据仍不足——核心二进制哈希与历史上游 release 持续一致，变化主要集中在脚本编排/UI 控制层。
+- **可操作判断**：现阶段更贴近“壳层增强持续迭代”，而非“核心实现代际升级”。
+
 ## 关键结果
 
 ### 1. `mmd` 与 `meta-mm` 官方 release 二进制一致
