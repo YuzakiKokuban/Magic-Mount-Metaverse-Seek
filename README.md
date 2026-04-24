@@ -80,6 +80,30 @@
 - **核心能力层增量证据有限**：若将“能力升级”定义为核心挂载引擎变化，则当前公开证据仍不足——核心二进制哈希与历史上游 release 持续一致，变化主要集中在脚本编排/UI 控制层。
 - **可操作判断**：现阶段更贴近“壳层增强持续迭代”，而非“核心实现代际升级”。
 
+## 3.5 版本审查增补（2026-04-24 实测）
+
+本节基于 2026-04-24 对 `FHYUYO/MagicMount-Metaverse` 主分支最新提交重新拉取后的实测结果。当前主分支可见版本标识为 `v3.5`（`module.prop`：`version=v3.5`、`versionCode=350`）。
+
+### 可见变化
+
+- 版本已从前次审查时的 `v3.4.1` 迭代至 `v3.5`，`module.prop` 描述调整为“已修复已知问题”。
+- `CHANGELOG.md` 现为一行 BETA 提示文本，仍未给出逐项技术变更说明。
+- 以 tag 对比 `v3.4.1..v3.5`，公开仓库可见改动覆盖安装脚本、挂载脚本、状态脚本与 WebUI（`customize.sh`、`metamount.sh`、`status_updater.sh`、`webroot/index.html`、`webroot/assets/md3.js` 等），属于脚本/UI 层的持续重排与增强。
+- `v3.5` tag 之后主分支还出现了 `CHANGELOG.md` 与 `update.json` 的后续修订提交，其中 `update.json` 最终更新为 `v3.5` 对应下载地址。
+
+### 二进制与来源关系复核
+
+- `bin/mm_amd64`、`bin/mm_arm64`、`bin/mm_armv7` 的 SHA256 与 `meta-mm v1.0.1-sprout` 对应文件再次实测完全一致。
+- `bin/mm_overlay_amd64`、`bin/mm_overlay_arm64` 的 SHA256 与 `meta-overlayfs v1.3.1` 对应文件再次实测完全一致。
+- `v3.4.1..v3.5` 的仓库变更中未见 `bin/` 二进制与 `checksums` 的更新记录。
+- `mm_amd64` 仍呈现 C/clang 指纹（`Alpine clang version 20.1.8`、`magic_mount.c`、`module_tree.c`）；对照 `meta-magic_mount-rs` release 仍可见 Rust 指纹（`rustc version 1.97.0-nightly`、`magic_mount_rs::`、`__rust_begin_short_backtrace`），两者特征持续不一致。
+
+### 对 3.5 的审查判断
+
+- `v3.5` 相较 `v3.4.1` 确有较大规模脚本/WebUI 侧调整，但公开变更说明粒度较粗，难以仅凭官方说明直接建立“声明-实现”一一映射。
+- 就当前可复核证据看，核心挂载二进制来源关系与前次审查结论未发生本质变化。
+- 公开仓库仍未提供核心二进制对应源码与完整构建链；来源标注问题在当前可见范围内仍未实质改善。
+
 ## 关键结果
 
 ### 1. `mmd` 与 `meta-mm` 官方 release 二进制一致
